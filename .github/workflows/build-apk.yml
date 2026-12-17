@@ -12,6 +12,14 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Pasang Android command-line tools
+        run: |
+          mkdir -p $ANDROID_HOME/cmdline-tools/latest /tmp/clt
+          cd /tmp
+          wget -q https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+          unzip -q commandlinetools-linux-11076708_latest.zip -d /tmp/clt
+          cp -r /tmp/clt/cmdline-tools/* $ANDROID_HOME/cmdline-tools/latest/
+          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> $GITHUB_PATH
       - name: Terima lisensi Android SDK
         run: yes | sdkmanager --licenses
       - name: Pasang platform Android 34
