@@ -92,7 +92,7 @@ public class MainActivity extends Activity {
             }
             @Override
             public void onPageFinished(WebView view, String url) {
-                String js = "(function(){document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[download]'):null;if(!a||a.href.indexOf('blob:')!==0)return;e.preventDefault();fetch(a.href).then(function(r){return r.blob();}).then(function(b){var fr=new FileReader();fr.onload=function(){var s=String(fr.result);var i=s.indexOf(',');window.OnCordsAndroid.saveBase64(a.download||'oncords-file',i>=0?s.slice(i+1):s,b.type||'application/octet-stream');};fr.readAsDataURL(b);}).catch(function(){});});})();";
+                String js = "(function(){var orig=URL.createObjectURL.bind(URL);var blobs={};URL.createObjectURL=function(o){var u=orig(o);try{blobs[u]=o;}catch(e){}return u;};document.addEventListener('click',function(e){var a=e.target&&e.target.closest?e.target.closest('a[download]'):null;if(!a)return;var h=a.href||'';if(h.indexOf('blob:')!==0)return;e.preventDefault();var send=function(b){if(!b)return;var fr=new FileReader();fr.onload=function(){var s=String(fr.result);var i=s.indexOf(',');window.OnCordsAndroid.saveBase64(a.download||'oncords-file',i>=0?s.slice(i+1):s,b.type||'application/octet-stream');};fr.readAsDataURL(b);};var b0=blobs[h];if(b0)send(b0);else fetch(h).then(function(r){return r.blob();}).then(send).catch(function(){});},true);})();";
                 view.evaluateJavascript(js, null);
             }
         });
